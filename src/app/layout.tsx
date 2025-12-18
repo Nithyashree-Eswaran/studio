@@ -9,7 +9,7 @@ import Header from '@/components/layout/Header';
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
-  title: 'MiniBookMyShow',
+  title: 'JaemiTym',
   description: 'A simplified movie ticket booking application for system design.',
 };
 
