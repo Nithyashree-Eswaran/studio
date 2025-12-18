@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { CheckCircle, Film, Popcorn, Calendar, Clock, Armchair } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
-import AppLayout from '@/components/layout/AppLayout';
 
 export default async function ConfirmationPage({ params }: { params: { bookingId: string } }) {
   const booking = await getBookingDetails(params.bookingId);
@@ -15,8 +14,7 @@ export default async function ConfirmationPage({ params }: { params: { bookingId
   }
 
   return (
-    <AppLayout>
-      <div className="container flex items-center justify-center py-12">
+      <div className="container flex items-center justify-center min-h-screen py-12">
         <Card className="w-full max-w-2xl">
           <CardHeader className="items-center text-center">
             <CheckCircle className="h-16 w-16 text-green-500 mb-4" />
@@ -70,6 +68,5 @@ export default async function ConfirmationPage({ params }: { params: { bookingId
           </CardFooter>
         </Card>
       </div>
-    </AppLayout>
   );
 }

@@ -11,25 +11,6 @@ const seatLocks = new Map<string, { userId: string; expiry: number }>(); // Simu
 
 const LOCK_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
 
-// Function to clear old bookings and locks for a user.
-export function clearUserBookings(userId: string) {
-    const bookingsToDelete: string[] = [];
-    for (const [bookingId, booking] of inMemoryBookings.entries()) {
-        if (booking.userId === userId) {
-            bookingsToDelete.push(bookingId);
-        }
-    }
-    bookingsToDelete.forEach(id => inMemoryBookings.delete(id));
-
-    const locksToDelete: string[] = [];
-    for (const [lockKey, lock] of seatLocks.entries()) {
-        if (lock.userId === userId) {
-            locksToDelete.push(lockKey);
-        }
-    }
-    locksToDelete.forEach(key => seatLocks.delete(key));
-}
-
 /**
  * Retrieves all data related to a specific show.
  * In a real app, this might involve joins or multiple queries.

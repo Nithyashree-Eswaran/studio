@@ -1,7 +1,6 @@
 import { movies, cities, shows, theaters } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import { MovieExplorer } from '@/components/MovieExplorer';
-import AppLayout from '@/components/layout/AppLayout';
 
 export function generateStaticParams() {
   return cities.map((city) => ({
@@ -23,7 +22,6 @@ export default function MoviesPage({ params }: { params: { city: string } }) {
   const moviesInCity = movies.filter(m => movieIdsInCity.includes(m.id));
 
   return (
-    <AppLayout>
       <div className="container max-w-7xl py-12">
         <h1 className="mb-2 text-3xl font-bold tracking-tight">Now Showing in <span className="text-primary">{city.name}</span></h1>
         <p className="mb-8 text-muted-foreground">Explore the best movies and theaters in town</p>
@@ -33,6 +31,5 @@ export default function MoviesPage({ params }: { params: { city: string } }) {
           theaters={theatersInCity}
         />
       </div>
-    </AppLayout>
   );
 }

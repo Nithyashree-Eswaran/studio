@@ -7,7 +7,6 @@ import { Badge } from '@/components/ui/badge';
 import { Star, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import AppLayout from '@/components/layout/AppLayout';
 
 export function generateStaticParams() {
   return movies.map((movie) => ({
@@ -34,7 +33,6 @@ export default function MovieDetailPage({ params }: { params: { movieId: string 
   }));
 
   return (
-    <AppLayout>
       <div className="container max-w-5xl py-12">
         <div className="grid md:grid-cols-3 gap-8">
           <div className="md:col-span-1">
@@ -94,6 +92,5 @@ export default function MovieDetailPage({ params }: { params: { movieId: string 
           </div>
         </div>
       </div>
-    </AppLayout>
   );
 }

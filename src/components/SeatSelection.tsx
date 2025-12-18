@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from 'react';
-import { useAuth } from '@/hooks/useAuth';
 import type { Movie, Show, Theater, Seat } from '@/lib/types';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card';
@@ -14,6 +13,7 @@ import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Label } from './ui/label';
 import { MoonIcon } from './icons/MoonIcon';
 import { Badge } from './ui/badge';
+import { useRouter } from 'next/navigation';
 
 type SeatSelectionProps = {
   initialShow: Show;
@@ -21,37 +21,37 @@ type SeatSelectionProps = {
   theater: Theater;
 };
 
+// A mock user ID. In a real app, this would come from an auth context.
+const MOCK_USER_ID = "user-123";
 const SEAT_PRICE = 150;
 
 export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProps) {
-  const { user } = useAuth();
   const { toast } = useToast();
   const [show, setShow] = useState(initialShow);
   const [selectedSeats, setSelectedSeats] = useState<Seat[]>([]);
   const [isPending, startTransition] = useTransition();
   const [paymentChoice, setPaymentChoice] = useState('success');
   const [bookingError, setBookingError] = useState<string | null>(null);
+  const router = useRouter();
+
 
   const handleSeatClick = (seat: Seat) => {
-    if (!user || seat.isGap) return;
+    if (seat.isGap) return;
 
     const isCurrentlySelected = selectedSeats.some(s => s.id === seat.id);
 
-    // Block clicking on booked seats, or locked seats not selected by the current user
     if (seat.status === 'booked' || (seat.status === 'locked' && !isCurrentlySelected)) {
       return;
     }
 
     startTransition(async () => {
       if (isCurrentlySelected) {
-        // Deselecting seat
-        const result = await attemptToReleaseSeat(show.id, seat.id, user.id);
+        const result = await attemptToReleaseSeat(show.id, seat.id, MOCK_USER_ID);
         if (result.success) {
           setSelectedSeats(prev => prev.filter(s => s.id !== seat.id));
           updateSeatStatusInUI(seat.id, 'available');
         }
       } else {
-        // Selecting seat
         if (selectedSeats.length >= 10) {
             toast({
                 variant: 'destructive',
@@ -60,7 +60,7 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
             });
             return;
         }
-        const result = await attemptToLockSeat(show.id, seat.id, user.id);
+        const result = await attemptToLockSeat(show.id, seat.id, MOCK_USER_ID);
         if (result.success) {
           setSelectedSeats(prev => [...prev, { ...seat, status: 'selected' }]);
           updateSeatStatusInUI(seat.id, 'selected');
@@ -70,7 +70,6 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
             title: 'Seat Unavailable',
             description: result.error,
           });
-          // Potentially refresh all seat statuses from server here
         }
       }
     });
@@ -86,7 +85,7 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
   };
 
   const handleBooking = () => {
-    if (!user || selectedSeats.length === 0) return;
+    if (selectedSeats.length === 0) return;
 
     startTransition(async () => {
         setBookingError(null);
@@ -94,13 +93,13 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
         const paymentSuccess = paymentChoice === 'success';
 
         try {
-            const result = await processPaymentAndBook(show.id, seatIds, user.id, paymentSuccess);
+            const result = await processPaymentAndBook(show.id, seatIds, MOCK_USER_ID, paymentSuccess);
             if (result && !result.success) {
                 setBookingError(result.error || 'An unknown error occurred.');
                 setSelectedSeats([]);
-                 // It's good practice to refresh show data to get latest seat statuses
+            } else if (result?.booking?.id) {
+              router.push(`/confirmation/${result.booking.id}`);
             }
-            // On success, server action redirects, so no client-side change is needed.
         } catch (error) {
             setBookingError('An unexpected error occurred during booking.');
             setSelectedSeats([]);
