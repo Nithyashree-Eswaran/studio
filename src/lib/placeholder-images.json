@@ -1,34 +1,244 @@
 {
   "placeholderImages": [
     {
-      "id": "movie-poster-1",
-      "description": "A dramatic movie poster for an adventure film.",
-      "imageUrl": "https://images.unsplash.com/photo-1759267960211-5f445be05c93?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxhZHZlbnR1cmUlMjBtb3ZpZXxlbnwwfHx8fDE3NjU5OTYwMDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "adventure movie"
+      "id": "leo-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/c6otRvyfKmaI6iYy2H41aFq3a2b.jpg",
+      "description": "Official poster for Leo",
+      "imageHint": "Leo movie"
     },
     {
-      "id": "movie-poster-2",
-      "description": "A romantic comedy movie poster.",
-      "imageUrl": "https://images.unsplash.com/photo-1758568754628-806aa0af5514?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxyb21hbmNlJTIwY29tZWR5fGVufDB8fHx8MTc2NTk2MTkxOXww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "romance comedy"
+      "id": "jailer-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/eif33lGa2Kk5t3U2i7VAbm3dDB.jpg",
+      "description": "Official poster for Jailer",
+      "imageHint": "Jailer movie"
     },
     {
-      "id": "movie-poster-3",
-      "description": "A sci-fi movie poster with futuristic elements.",
-      "imageUrl": "https://images.unsplash.com/photo-1634912314597-7545c58d7e9c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxzY2ktZmklMjBzcGFjZXxlbnwwfHx8fDE3NjU5NDQ1Mzl8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "sci-fi space"
+      "id": "vikram-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/rSnbltY2yvceS6s1e8AunR1zwko.jpg",
+      "description": "Official poster for Vikram",
+      "imageHint": "Vikram movie"
     },
     {
-      "id": "movie-poster-4",
-      "description": "A poster for a thrilling action movie.",
-      "imageUrl": "https://images.unsplash.com/photo-1765513275789-3fa26f20badc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxhY3Rpb24lMjB0aHJpbGxlcnxlbnwwfHx8fDE3NjYwMTk5MTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "action thriller"
+      "id": "master-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/rCxdP3E42FAl9nzt0d31iGIi50m.jpg",
+      "description": "Official poster for Master",
+      "imageHint": "Master movie"
     },
     {
-      "id": "movie-poster-5",
-      "description": "A poster for a heartwarming family animation.",
-      "imageUrl": "https://images.unsplash.com/photo-1696575205702-7af994434915?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxhbmltYXRpb24lMjBmYW1pbHl8ZW58MHx8fHwxNzY2MDQxOTk5fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "animation family"
+      "id": "kaithi-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/2Fk3AB8E9dYp7T6mMxJ1s4DGXfM.jpg",
+      "description": "Official poster for Kaithi",
+      "imageHint": "Kaithi movie"
+    },
+    {
+      "id": "ps1-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/3mTeiHgoL39x22Vi2aJke4G3V3h.jpg",
+      "description": "Official poster for Ponniyin Selvan: I",
+      "imageHint": "Ponniyin Selvan"
+    },
+    {
+      "id": "doctor-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/y625625S0T0LulTzE3a7lu2vC10.jpg",
+      "description": "Official poster for Doctor",
+      "imageHint": "Doctor movie"
+    },
+    {
+      "id": "thunivu-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/iNab1Jd2h00i922D0b6i578vj0g.jpg",
+      "description": "Official poster for Thunivu",
+      "imageHint": "Thunivu movie"
+    },
+    {
+      "id": "love-today-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/4N1iT2a2B3gq55Aqw4hA5gP1dEZ.jpg",
+      "description": "Official poster for Love Today",
+      "imageHint": "Love Today"
+    },
+    {
+      "id": "maaveeran-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/s45VQi1MKV18A51no3V3a2x0k1F.jpg",
+      "description": "Official poster for Maaveeran",
+      "imageHint": "Maaveeran movie"
+    },
+    {
+      "id": "oppenheimer-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+      "description": "Official poster for Oppenheimer",
+      "imageHint": "Oppenheimer movie"
+    },
+    {
+      "id": "dune2-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/1F2PV8Hh6Tj2h0G37aC5o4n3A7A.jpg",
+      "description": "Official poster for Dune: Part Two",
+      "imageHint": "Dune Two"
+    },
+    {
+      "id": "john-wick-4-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg",
+      "description": "Official poster for John Wick: Chapter 4",
+      "imageHint": "John Wick"
+    },
+    {
+      "id": "the-batman-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/74xTEgt7R36Fpooo50r9T25onhq.jpg",
+      "description": "Official poster for The Batman",
+      "imageHint": "The Batman"
+    },
+    {
+      "id": "avatar-2-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/t6HIqrRAclMCA60gS2u9FpeZOQ.jpg",
+      "description": "Official poster for Avatar: The Way of Water",
+      "imageHint": "Avatar Water"
+    },
+    {
+      "id": "top-gun-maverick-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/62HCnUTziyWcpDaBO2i1DX17ljH.jpg",
+      "description": "Official poster for Top Gun: Maverick",
+      "imageHint": "Top Gun"
+    },
+    {
+      "id": "inception-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/oYuLEt3zVCKq27gApcjlsKemAy6.jpg",
+      "description": "Official poster for Inception",
+      "imageHint": "Inception movie"
+    },
+    {
+      "id": "interstellar-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+      "description": "Official poster for Interstellar",
+      "imageHint": "Interstellar movie"
+    },
+    {
+      "id": "spiderman-nwh-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/5weKu49pzJCt06OPpjvT80efnQj.jpg",
+      "description": "Official poster for Spider-Man: No Way Home",
+      "imageHint": "Spider-Man"
+    },
+    {
+      "id": "dark-knight-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+      "description": "Official poster for The Dark Knight",
+      "imageHint": "Dark Knight"
+    },
+    {
+      "id": "parasite-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+      "description": "Official poster for Parasite",
+      "imageHint": "Parasite movie"
+    },
+    {
+      "id": "train-to-busan-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/3H1jzHR07n16s7p5WcfSUTd00fU.jpg",
+      "description": "Official poster for Train to Busan",
+      "imageHint": "Train Busan"
+    },
+    {
+      "id": "exhuma-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/pS3wW2d20a4o2n2i02sSmsnFj2m.jpg",
+      "description": "Official poster for Exhuma",
+      "imageHint": "Exhuma movie"
+    },
+    {
+      "id": "the-roundup-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/aWvdCoTe4tI13o4h5a0O53t2h5L.jpg",
+      "description": "Official poster for The Roundup",
+      "imageHint": "The Roundup"
+    },
+    {
+      "id": "decision-to-leave-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/vfs5h5GkLP1BCS5vsc2Cj2d3K9v.jpg",
+      "description": "Official poster for Decision to Leave",
+      "imageHint": "Decision Leave"
+    },
+    {
+      "id": "oldboy-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/pWDt3Jl2x1sKg8G0Y393p4g4r95.jpg",
+      "description": "Official poster for Oldboy",
+      "imageHint": "Oldboy movie"
+    },
+    {
+      "id": "midnight-runners-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/wtN3fW2k26M5f5uqtI2nnoaBTHT.jpg",
+      "description": "Official poster for Midnight Runners",
+      "imageHint": "Midnight Runners"
+    },
+    {
+      "id": "along-with-the-gods-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/wWPyi8OFM5fVb3fXQ2567yJc8v7.jpg",
+      "description": "Official poster for Along With the Gods",
+      "imageHint": "Along Gods"
+    },
+    {
+      "id": "man-from-nowhere-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/yo3oKj885j3a3aYg5x1N222zIYy.jpg",
+      "description": "Official poster for The Man from Nowhere",
+      "imageHint": "Man Nowhere"
+    },
+    {
+      "id": "broker-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/4kT05152r6dhvQZgXbI3mGswHNF.jpg",
+      "description": "Official poster for Broker",
+      "imageHint": "Broker movie"
+    },
+    {
+      "id": "pathaan-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/pU9QyAsL22p3p5q0dG7s4VgaWgF.jpg",
+      "description": "Official poster for Pathaan",
+      "imageHint": "Pathaan movie"
+    },
+    {
+      "id": "jawan-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/jWR1p8E8vY4gsx0E0uYk3a6e3Ce.jpg",
+      "description": "Official poster for Jawan",
+      "imageHint": "Jawan movie"
+    },
+    {
+      "id": "3-idiots-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/bWc9Bv7E3ayA393C4v54iG2vS2v.jpg",
+      "description": "Official poster for 3 Idiots",
+      "imageHint": "3 Idiots"
+    },
+    {
+      "id": "andhadhun-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/dyiG2D29d2wELsoS5gduM99g774.jpg",
+      "description": "Official poster for Andhadhun",
+      "imageHint": "Andhadhun movie"
+    },
+    {
+      "id": "brahmastra-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/6kEi2y25cTDTB2t9iB15GDbT4yY.jpg",
+      "description": "Official poster for Brahmāstra",
+      "imageHint": "Brahmastra movie"
+    },
+    {
+      "id": "your-name-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/q719jXXEzOoYjrsxP0Krn3AL8sT.jpg",
+      "description": "Official poster for Your Name",
+      "imageHint": "Your Name"
+    },
+    {
+      "id": "suzume-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/vIe31ccp1v804qauvP9a3yOU9e.jpg",
+      "description": "Official poster for Suzume",
+      "imageHint": "Suzume movie"
+    },
+    {
+      "id": "spirited-away-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/39wmItIW2asRMyFFSQD2g6IeT6p.jpg",
+      "description": "Official poster for Spirited Away",
+      "imageHint": "Spirited Away"
+    },
+    {
+      "id": "rurouni-kenshin-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/iAqDcf4iPANoKozgC2w4I41e9R5.jpg",
+      "description": "Official poster for Rurouni Kenshin",
+      "imageHint": "Rurouni Kenshin"
+    },
+    {
+      "id": "godzilla-minus-one-poster",
+      "imageUrl": "https://www.themoviedb.org/t/p/w600_and_h900_bestv2/hkxxM5_eC6bM6M9y3L3DT27fCFv.jpg",
+      "description": "Official poster for Godzilla Minus One",
+      "imageHint": "Godzilla Minus"
     }
   ]
 }

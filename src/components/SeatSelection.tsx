@@ -13,6 +13,7 @@ import { attemptToLockSeat, attemptToReleaseSeat, processPaymentAndBook } from '
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Label } from './ui/label';
 import { MoonIcon } from './icons/MoonIcon';
+import { Badge } from './ui/badge';
 
 type SeatSelectionProps = {
   initialShow: Show;
@@ -32,7 +33,7 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
   const [bookingError, setBookingError] = useState<string | null>(null);
 
   const handleSeatClick = (seat: Seat) => {
-    if (!user) return;
+    if (!user || seat.isGap) return;
 
     const isCurrentlySelected = selectedSeats.some(s => s.id === seat.id);
 
@@ -51,9 +52,17 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
         }
       } else {
         // Selecting seat
+        if (selectedSeats.length >= 10) {
+            toast({
+                variant: 'destructive',
+                title: 'Seat Limit Reached',
+                description: 'You can select a maximum of 10 seats per transaction.',
+            });
+            return;
+        }
         const result = await attemptToLockSeat(show.id, seat.id, user.id);
         if (result.success) {
-          setSelectedSeats(prev => [...prev, seat]);
+          setSelectedSeats(prev => [...prev, { ...seat, status: 'selected' }]);
           updateSeatStatusInUI(seat.id, 'selected');
         } else {
           toast({
@@ -105,16 +114,19 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
         <Card>
           <CardHeader>
             <CardTitle>Select Your Seats</CardTitle>
-            <CardDescription>The screen is at the front.</CardDescription>
+            <CardDescription>The screen is at the front. Select up to 10 seats.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col items-center">
-            <div className="w-full h-2 mb-8 bg-foreground rounded-full shadow-[0_0_15px] shadow-primary/50"></div>
+            <div className="w-full max-w-xl h-2 mb-8 bg-foreground rounded-full shadow-[0_0_15px] shadow-primary/50"></div>
             <div className="space-y-2">
               {show.seats.map((row, rowIndex) => (
-                <div key={rowIndex} className="flex items-center gap-2">
+                <div key={rowIndex} className="flex items-center gap-1.5 sm:gap-2">
                   <div className="w-4 text-sm font-bold text-muted-foreground">{row[0].row}</div>
                   {row.map(seat => {
                     const isSelected = selectedSeats.some(s => s.id === seat.id);
+                    if (seat.isGap) {
+                        return <div key={seat.id} className="w-4 h-6 sm:w-6 sm:h-6" />;
+                    }
                     return (
                         <MoonIcon
                             key={seat.id}
@@ -127,10 +139,10 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
               ))}
             </div>
             <div className="flex justify-center flex-wrap gap-x-6 gap-y-2 mt-8 text-sm">
-                <div className="flex items-center gap-2"><MoonIcon status="available" /> Available</div>
-                <div className="flex items-center gap-2"><MoonIcon status="selected" /> Selected</div>
-                <div className="flex items-center gap-2"><MoonIcon status="locked" /> Locked</div>
-                <div className="flex items-center gap-2"><MoonIcon status="booked" /> Booked</div>
+                <div className="flex items-center gap-2"><MoonIcon status="available" className="w-5 h-5"/> Available</div>
+                <div className="flex items-center gap-2"><MoonIcon status="selected" className="w-5 h-5"/> Selected</div>
+                <div className="flex items-center gap-2"><MoonIcon status="locked" className="w-5 h-5"/> Locked</div>
+                <div className="flex items-center gap-2"><MoonIcon status="booked" className="w-5 h-5"/> Booked</div>
             </div>
           </CardContent>
         </Card>
@@ -145,7 +157,10 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
           <CardContent>
             {selectedSeats.length > 0 ? (
               <>
-                <h4 className="font-semibold mb-2">Selected Seats</h4>
+                <div className="flex justify-between items-baseline mb-2">
+                    <h4 className="font-semibold">Selected Seats</h4>
+                    <span className="text-xs text-muted-foreground">{selectedSeats.length} / 10</span>
+                </div>
                 <div className="flex flex-wrap gap-2 mb-4">
                   {selectedSeats.map(seat => (
                     <Badge key={seat.id} variant="secondary">{seat.row}{seat.number}</Badge>

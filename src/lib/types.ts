@@ -39,6 +39,7 @@ export interface Seat {
   row: string;
   number: number;
   status: SeatStatus;
+  isGap?: boolean;
 }
 
 export interface Show {
