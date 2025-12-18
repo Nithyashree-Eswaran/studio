@@ -1,3 +1,4 @@
+
 import { shows, movies, theaters } from './data';
 import type { Booking, Show, Seat, SeatStatus } from './types';
 
@@ -16,22 +17,30 @@ const LOCK_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
  * In a real app, this might involve joins or multiple queries.
  */
 export async function getShowDetails(showId: string) {
-  const show = inMemoryShows.find((s) => s.id === showId);
+  let show = inMemoryShows.find((s) => s.id === showId);
   if (!show) return null;
+
+  // Clone the show object to avoid in-place mutations affecting the "DB" state directly during a request
+  show = JSON.parse(JSON.stringify(show));
 
   const movie = movies.find((m) => m.id === show.movieId);
   const theater = theaters.find((t) => t.id === show.theaterId);
 
-  // Check for expired locks and update seat status
+  // Check for expired locks and update seat status for the current request
   const now = Date.now();
   for (const row of show.seats) {
     for (const seat of row) {
+      if (seat.isGap) continue;
       const lockKey = `${showId}-${seat.id}`;
       const lock = seatLocks.get(lockKey);
+      
+      // If a lock exists but is expired, remove it.
       if (lock && lock.expiry < now) {
-        seatLocks.delete(lockKey); // Expired lock, remove it
+        seatLocks.delete(lockKey);
       }
-      // Determine current status for the UI
+      
+      // Determine the current status for the UI. If it's not permanently booked,
+      // its status is determined by the current lock state.
       if (seat.status !== 'booked') {
         seat.status = seatLocks.has(lockKey) ? 'locked' : 'available';
       }
@@ -40,6 +49,7 @@ export async function getShowDetails(showId: string) {
 
   return { show, movie, theater };
 }
+
 
 /**
  * SYSTEM DESIGN NOTE: CONCURRENCY HANDLING (SEAT LOCKING)
@@ -116,6 +126,13 @@ export async function confirmBooking(showId: string, seatIds: string[], userId: 
     const lockKey = `${showId}-${seatId}`;
     const lock = seatLocks.get(lockKey);
     if (!lock || lock.userId !== userId || lock.expiry < now) {
+      // If a lock is invalid, release all other locks held by this user for this show and fail.
+      for (const sId of seatIds) {
+          const lk = `${showId}-${sId}`;
+          if (seatLocks.get(lk)?.userId === userId) {
+              seatLocks.delete(lk);
+          }
+      }
       return { success: false, error: 'Your seat lock expired or was invalid. Please try again.' };
     }
   }
@@ -132,7 +149,9 @@ export async function confirmBooking(showId: string, seatIds: string[], userId: 
   for (const seatId of seatIds) {
     const seat = inMemoryShows[showIndex].seats.flat().find((s) => s.id === seatId);
     if (!seat || seat.status === 'booked') {
-      return { success: false, error: `Seat ${seat?.id} is already booked.` };
+      // This is a race condition - another user booked it after we locked.
+      // In a real DB, a transaction would fail here. We simulate this by failing the booking.
+      return { success: false, error: `Seat ${seat?.row}${seat?.number} was just booked. Please select another seat.` };
     }
     seat.status = 'booked'; // Make the booking permanent
     bookedSeatNumbers.push(`${seat.row}${seat.number}`);
@@ -173,3 +192,5 @@ export async function getBookingsForUser(userId: string) {
     }
     return userBookings.sort((a, b) => b.bookingTime.getTime() - a.bookingTime.getTime());
 }
+
+    
