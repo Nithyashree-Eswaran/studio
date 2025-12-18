@@ -76,41 +76,50 @@ export const movies: Movie[] = [
 
 const theaterNames = [
     'Cineplex', 'Multiplex', 'Grand', 'Regal', 'Palace', 'Starlight', 'Liberty', 'Gopalan', 'Sathyam', 'Prasads',
-    'Nandan', 'Wave', 'AGS', 'Asian', 'Star', 'Apsara', 'Plaza', 'INOX', 'PVR', 'Metro'
+    'Nandan', 'Wave', 'AGS', 'Asian', 'Star', 'Apsara', 'Plaza', 'INOX', 'PVR', 'Metro', 'Aura', 'Galaxy', 'Miraj',
+    'Fun', 'Gold', 'Cinepolis', 'Carnival', 'Mukta', 'IMAX', '4DX'
 ];
 const theaterLocations = [
     'Andheri', 'Bandra', 'Colaba', 'Juhu', 'Marine Lines', 'Connaught Place', 'Saket', 'Noida', 'Gurgaon', 'Koramangala',
     'Indiranagar', 'Mysore Road', 'Jayanagar', 'Royapettah', 'T. Nagar', 'Adyar', 'Velachery', 'Tank Bund', 'Kukatpally',
-    'Banjara Hills', 'Gachibowli', 'AJC Bose Road', 'Hatibagan', 'Salt Lake', 'Howrah'
+    'Banjara Hills', 'Gachibowli', 'AJC Bose Road', 'Hatibagan', 'Salt Lake', 'Howrah', 'Park Street', 'Forum Mall', 
+    'South City', 'Quest Mall', 'Ambience Mall', 'Select Citywalk', 'DLF CyberHub', 'Orion Mall', 'Phoenix Marketcity'
 ];
+
+// Simple seeded PRNG for deterministic "randomness"
+const sfc32 = (a: number, b: number, c: number, d: number) => {
+    return () => {
+      a |= 0; b |= 0; c |= 0; d |= 0;
+      let t = (a + b) | 0;
+      a = b ^ (b >>> 9);
+      b = (c + (c << 3)) | 0;
+      c = (c << 21) | (c >>> 11);
+      d = (d + 1) | 0;
+      t = (t + d) | 0;
+      c = (c + t) | 0;
+      return (t >>> 0) / 4294967296;
+    };
+};
 
 const generateTheaters = (): Theater[] => {
     const allTheaters: Theater[] = [];
     let theaterIdCounter = 1;
 
     cities.forEach(city => {
-        const cityTheaters: Theater[] = [];
-        const usedNames = new Set<string>();
-        const usedLocations = new Set<string>();
+        const seed = city.name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+        const rand = sfc32(seed, seed, seed, seed);
 
-        while (cityTheaters.length < 10) {
-            const name = theaterNames[Math.floor(Math.random() * theaterNames.length)];
-            const location = theaterLocations[Math.floor(Math.random() * theaterLocations.length)];
-            
-            const uniqueName = `${name} Cinemas`;
-            
-            if (!usedNames.has(uniqueName) && !usedLocations.has(location)) {
-                cityTheaters.push({
-                    id: `t${theaterIdCounter++}`,
-                    name: uniqueName,
-                    cityId: city.id,
-                    address: `${location}, ${city.name}`
-                });
-                usedNames.add(uniqueName);
-                usedLocations.add(location);
-            }
+        const shuffledNames = [...theaterNames].sort(() => rand() - 0.5);
+        const shuffledLocations = [...theaterLocations].sort(() => rand() - 0.5);
+        
+        for (let i = 0; i < 10; i++) {
+             allTheaters.push({
+                id: `t${theaterIdCounter++}`,
+                name: `${shuffledNames[i % shuffledNames.length]} Cinemas`,
+                cityId: city.id,
+                address: `${shuffledLocations[i % shuffledLocations.length]}, ${city.name}`
+            });
         }
-        allTheaters.push(...cityTheaters);
     });
 
     return allTheaters;
@@ -122,15 +131,12 @@ const deterministicShuffle = <T>(arr: T[], seed: string): T[] => {
   let i = arr.length;
   // A simple seed hashing function
   let s = seed.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const rand = sfc32(s,s,s,s);
   const result = [...arr]; // Create a mutable copy
 
-  // Simple pseudo-random number generator based on the seed
   while (i > 0) {
-    s = (s * 9301 + 49297) % 233280;
-    const rnd = s / 233280;
-    const index = Math.floor(rnd * i);
+    const index = Math.floor(rand() * i);
     i--;
-    // Swap elements
     [result[i], result[index]] = [result[index], result[i]];
   }
   return result;
@@ -141,17 +147,19 @@ const generateSeats = (showId: string): Seat[][] => {
   const seats: Seat[][] = [];
   const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
   const cols = 14;
+  
+  // Create a seeded random generator for this specific show
+  const seed = showId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const rand = sfc32(seed, seed, seed, seed);
+
   for (let i = 0; i < rows.length; i++) {
     const row: Seat[] = [];
     for (let j = 1; j <= cols; j++) {
-      // Add a gap for aisle
       if (j === 4 || j === 11) {
         row.push({ id: `gap-${i}-${j}`, row: rows[i], number: j, status: 'booked', isGap: true });
       } else {
         const seatId = `${showId}-${rows[i]}${j}`;
-        // Pseudo-random but deterministic booking status
-        const hash = (showId.charCodeAt(1) || 1) + i * 5 + j * 3;
-        const isBooked = (hash % 10) < 3; // ~30% chance of being booked
+        const isBooked = rand() < 0.3; // ~30% chance of being booked
         row.push({
           id: seatId,
           row: rows[i],
@@ -170,68 +178,82 @@ const generateShowsForCity = (cityId: string): Show[] => {
     const cityShows: Show[] = [];
     let showIdCounter = cities.findIndex(c => c.id === cityId) * 1000;
 
-    // Define movie categories for each city to ensure variety
+    const seed = cityId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const rand = sfc32(seed, seed, seed, seed);
+
+    // Define movie pools for each category
+    const koreanMovies = movies.filter(m => m.categoryId === 'korean');
+    const hollywoodMovies = movies.filter(m => m.categoryId === 'hollywood');
+    const bollywoodMovies = movies.filter(m => m.categoryId === 'bollywood');
+    const kollywoodMovies = movies.filter(m => m.categoryId === 'kollywood');
+    const japaneseMovies = movies.filter(m => m.categoryId === 'japanese');
+    
+    // Shuffle pools for variety
+    const shuffledKorean = [...koreanMovies].sort(() => rand() - 0.5);
+    const shuffledHollywood = [...hollywoodMovies].sort(() => rand() - 0.5);
+    const shuffledBollywood = [...bollywoodMovies].sort(() => rand() - 0.5);
+    const shuffledKollywood = [...kollywoodMovies].sort(() => rand() - 0.5);
+    const shuffledJapanese = [...japaneseMovies].sort(() => rand() - 0.5);
+
+    // Build the final movie pool for the city
     const cityMoviePool: Movie[] = [];
-    const koreanMovies = deterministicShuffle(movies.filter(m => m.categoryId === 'korean'), cityId);
-    const hollywoodMovies = deterministicShuffle(movies.filter(m => m.categoryId === 'hollywood'), cityId);
-    const bollywoodMovies = deterministicShuffle(movies.filter(m => m.categoryId === 'bollywood'), cityId);
-    const kollywoodMovies = deterministicShuffle(movies.filter(m => m.categoryId === 'kollywood'), cityId);
-    const japaneseMovies = deterministicShuffle(movies.filter(m => m.categoryId === 'japanese'), cityId);
-
+    
     // Add 5-7 Korean movies
-    cityMoviePool.push(...koreanMovies.slice(0, Math.floor(Math.random() * 3) + 5)); // 5 to 7
+    cityMoviePool.push(...shuffledKorean.slice(0, Math.floor(rand() * 3) + 5));
 
-    // Add other categories
+    // Distribute other categories based on city
     switch (cityId) {
         case 'mumbai':
-            cityMoviePool.push(...bollywoodMovies.slice(0, 5));
-            cityMoviePool.push(...hollywoodMovies.slice(0, 5));
-            cityMoviePool.push(...kollywoodMovies.slice(0, 2));
-            break;
         case 'delhi':
-            cityMoviePool.push(...bollywoodMovies.slice(0, 6));
-            cityMoviePool.push(...hollywoodMovies.slice(0, 4));
-            cityMoviePool.push(...japaneseMovies.slice(0, 2));
+             cityMoviePool.push(...shuffledBollywood.slice(0, 5));
+             cityMoviePool.push(...shuffledHollywood.slice(0, 4));
+             cityMoviePool.push(...shuffledKollywood.slice(0, 1));
+             cityMoviePool.push(...shuffledJapanese.slice(0, 1));
             break;
         case 'bangalore':
-            cityMoviePool.push(...hollywoodMovies.slice(0, 4));
-            cityMoviePool.push(...kollywoodMovies.slice(0, 3));
-            cityMoviePool.push(...bollywoodMovies.slice(0, 3));
-            cityMoviePool.push(...japaneseMovies.slice(0, 2));
+             cityMoviePool.push(...shuffledHollywood.slice(0, 4));
+             cityMoviePool.push(...shuffledKollywood.slice(0, 3));
+             cityMoviePool.push(...shuffledBollywood.slice(0, 2));
+             cityMoviePool.push(...shuffledJapanese.slice(0, 1));
             break;
         case 'chennai':
-            cityMoviePool.push(...kollywoodMovies.slice(0, 7));
-            cityMoviePool.push(...hollywoodMovies.slice(0, 3));
-            cityMoviePool.push(...bollywoodMovies.slice(0, 2));
+             cityMoviePool.push(...shuffledKollywood.slice(0, 6));
+             cityMoviePool.push(...shuffledHollywood.slice(0, 3));
+             cityMoviePool.push(...shuffledBollywood.slice(0, 1));
             break;
         case 'hyderabad':
-            cityMoviePool.push(...kollywoodMovies.slice(0, 4));
-            cityMoviePool.push(...bollywoodMovies.slice(0, 4));
-            cityMoviePool.push(...hollywoodMovies.slice(0, 4));
+             cityMoviePool.push(...shuffledKollywood.slice(0, 4)); // Often screens Tamil/Telugu movies
+             cityMoviePool.push(...shuffledBollywood.slice(0, 4));
+             cityMoviePool.push(...shuffledHollywood.slice(0, 3));
             break;
         case 'kolkata':
-            cityMoviePool.push(...bollywoodMovies.slice(0, 5));
-            cityMoviePool.push(...hollywoodMovies.slice(0, 4));
-            cityMoviePool.push(...japaneseMovies.slice(0, 3));
+             cityMoviePool.push(...shuffledBollywood.slice(0, 5));
+             cityMoviePool.push(...shuffledHollywood.slice(0, 4));
+             cityMoviePool.push(...shuffledJapanese.slice(0, 2));
             break;
         default:
-            cityMoviePool.push(...hollywoodMovies.slice(0,5), ...bollywoodMovies.slice(0,5));
+             cityMoviePool.push(...shuffledHollywood.slice(0,5), ...shuffledBollywood.slice(0,5));
     }
     
-    // Remove duplicates
+    // Remove duplicates and create the final pool
     const uniqueMovieIds = new Set(cityMoviePool.map(m => m.id));
     const finalMoviePool = Array.from(uniqueMovieIds).map(id => movies.find(m => m.id === id)!);
-
 
     const showTimes = ['10:00 AM', '11:30 AM', '02:00 PM', '04:30 PM', '06:00 PM', '07:30 PM', '09:00 PM', '10:30 PM'];
 
     cityTheaters.forEach(theater => {
+        const theaterSeed = theater.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+        const theaterRand = sfc32(theaterSeed, theaterSeed, theaterSeed, theaterSeed);
+        
         // Each theater shows 3-5 movies
-        const moviesInTheater = deterministicShuffle(finalMoviePool, theater.id).slice(0, Math.floor(Math.random() * 3) + 3);
+        const moviesInTheater = [...finalMoviePool].sort(() => theaterRand() - 0.5).slice(0, Math.floor(theaterRand() * 3) + 3);
         
         moviesInTheater.forEach(movie => {
+             const movieSeed = movie.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+             const movieRand = sfc32(movieSeed, movieSeed, movieSeed, movieSeed);
+
             // Each movie has 2-4 showtimes
-            const timesForMovie = deterministicShuffle(showTimes, movie.id).slice(0, Math.floor(Math.random() * 3) + 2);
+            const timesForMovie = [...showTimes].sort(() => movieRand() - 0.5).slice(0, Math.floor(movieRand() * 3) + 2);
             
             timesForMovie.forEach(time => {
                 const showId = `s${showIdCounter++}`;
