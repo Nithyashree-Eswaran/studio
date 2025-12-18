@@ -74,31 +74,63 @@ export const movies: Movie[] = [
   { id: 'j5', title: 'Godzilla Minus One', description: 'Post-war Japan is at its lowest point when a new crisis emerges in the form of a giant monster, baptized in the horrific power of the atomic bomb.', duration: 125, genres: ['Action', 'Sci-Fi'], rating: 8.3, posterImageId: 'godzilla-minus-one-poster', categoryId: 'japanese' },
 ];
 
-export const theaters: Theater[] = [
-  { id: 't1', name: 'Grand Cinemax', cityId: 'mumbai', address: 'Andheri West' },
-  { id: 't2', name: 'Regal Movies', cityId: 'mumbai', address: 'Colaba' },
-  { id: 't3', name: 'PVR Plaza', cityId: 'delhi', address: 'Connaught Place' },
-  { id: 't4', name: 'INOX Forum', cityId: 'bangalore', address: 'Koramangala' },
-  { id: 't5', name: 'Sathyam Cinemas', cityId: 'chennai', address: 'Royapettah' },
-  { id: 't6', name: 'Prasads IMAX', cityId: 'hyderabad', address: 'Tank Bund Road' },
-  { id: 't7', name: 'Nandan', cityId: 'kolkata', address: 'AJC Bose Road' },
-  { id: 't8', name: 'Liberty Cinema', cityId: 'mumbai', address: 'Marine Lines' },
-  { id: 't9', name: 'Wave Cinemas', cityId: 'delhi', address: 'Noida Sector 18' },
-  { id: 't10', name: 'Gopalan Cinemas', cityId: 'bangalore', address: 'Mysore Road' },
-  { id: 't11', name: 'AGS Cinemas', cityId: 'chennai', address: 'T. Nagar' },
-  { id: 't12', name: 'Asian GPR', cityId: 'hyderabad', address: 'Kukatpally' },
-  { id: 't13', name: 'Star Theatre', cityId: 'kolkata', address: 'Hatibagan' },
+const theaterNames = [
+    'Cineplex', 'Multiplex', 'Grand', 'Regal', 'Palace', 'Starlight', 'Liberty', 'Gopalan', 'Sathyam', 'Prasads',
+    'Nandan', 'Wave', 'AGS', 'Asian', 'Star', 'Apsara', 'Plaza', 'INOX', 'PVR', 'Metro'
 ];
+const theaterLocations = [
+    'Andheri', 'Bandra', 'Colaba', 'Juhu', 'Marine Lines', 'Connaught Place', 'Saket', 'Noida', 'Gurgaon', 'Koramangala',
+    'Indiranagar', 'Mysore Road', 'Jayanagar', 'Royapettah', 'T. Nagar', 'Adyar', 'Velachery', 'Tank Bund', 'Kukatpally',
+    'Banjara Hills', 'Gachibowli', 'AJC Bose Road', 'Hatibagan', 'Salt Lake', 'Howrah'
+];
+
+const generateTheaters = (): Theater[] => {
+    const allTheaters: Theater[] = [];
+    let theaterIdCounter = 1;
+
+    cities.forEach(city => {
+        const cityTheaters: Theater[] = [];
+        const usedNames = new Set<string>();
+        const usedLocations = new Set<string>();
+
+        while (cityTheaters.length < 10) {
+            const name = theaterNames[Math.floor(Math.random() * theaterNames.length)];
+            const location = theaterLocations[Math.floor(Math.random() * theaterLocations.length)];
+            
+            const uniqueName = `${name} Cinemas`;
+            
+            if (!usedNames.has(uniqueName) && !usedLocations.has(location)) {
+                cityTheaters.push({
+                    id: `t${theaterIdCounter++}`,
+                    name: uniqueName,
+                    cityId: city.id,
+                    address: `${location}, ${city.name}`
+                });
+                usedNames.add(uniqueName);
+                usedLocations.add(location);
+            }
+        }
+        allTheaters.push(...cityTheaters);
+    });
+
+    return allTheaters;
+};
+
+export const theaters: Theater[] = generateTheaters();
 
 const deterministicShuffle = <T>(arr: T[], seed: string): T[] => {
   let i = arr.length;
+  // A simple seed hashing function
   let s = seed.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  const result = [...arr];
+  const result = [...arr]; // Create a mutable copy
+
+  // Simple pseudo-random number generator based on the seed
   while (i > 0) {
     s = (s * 9301 + 49297) % 233280;
     const rnd = s / 233280;
     const index = Math.floor(rnd * i);
     i--;
+    // Swap elements
     [result[i], result[index]] = [result[index], result[i]];
   }
   return result;
@@ -116,9 +148,9 @@ const generateSeats = (showId: string): Seat[][] => {
       if (j === 4 || j === 11) {
         row.push({ id: `gap-${i}-${j}`, row: rows[i], number: j, status: 'booked', isGap: true });
       } else {
-        const seatId = `${rows[i]}${j}`;
+        const seatId = `${showId}-${rows[i]}${j}`;
         // Pseudo-random but deterministic booking status
-        const hash = (showId.charCodeAt(0) || 1) * i * j;
+        const hash = (showId.charCodeAt(1) || 1) + i * 5 + j * 3;
         const isBooked = (hash % 10) < 3; // ~30% chance of being booked
         row.push({
           id: seatId,
@@ -133,48 +165,90 @@ const generateSeats = (showId: string): Seat[][] => {
   return seats;
 };
 
+const generateShowsForCity = (cityId: string): Show[] => {
+    const cityTheaters = theaters.filter(t => t.cityId === cityId);
+    const cityShows: Show[] = [];
+    let showIdCounter = cities.findIndex(c => c.id === cityId) * 1000;
 
-const generateShowsForCity = (cityId: string) => {
-  const cityTheaters = theaters.filter(t => t.cityId === cityId);
-  const cityShows: Show[] = [];
-  let showIdCounter = parseInt(`${cities.findIndex(c => c.id === cityId)}00`);
+    // Define movie categories for each city to ensure variety
+    const cityMoviePool: Movie[] = [];
+    const koreanMovies = deterministicShuffle(movies.filter(m => m.categoryId === 'korean'), cityId);
+    const hollywoodMovies = deterministicShuffle(movies.filter(m => m.categoryId === 'hollywood'), cityId);
+    const bollywoodMovies = deterministicShuffle(movies.filter(m => m.categoryId === 'bollywood'), cityId);
+    const kollywoodMovies = deterministicShuffle(movies.filter(m => m.categoryId === 'kollywood'), cityId);
+    const japaneseMovies = deterministicShuffle(movies.filter(m => m.categoryId === 'japanese'), cityId);
 
-  const cityMovieCategories = {
-    mumbai: ['bollywood', 'hollywood', 'kollywood'],
-    delhi: ['bollywood', 'hollywood'],
-    bangalore: ['hollywood', 'kollywood', 'korean', 'japanese'],
-    chennai: ['kollywood', 'hollywood', 'bollywood'],
-    hyderabad: ['kollywood', 'bollywood', 'hollywood'],
-    kolkata: ['bollywood', 'hollywood', 'japanese']
-  }[cityId] || ['hollywood', 'bollywood'];
+    // Add 5-7 Korean movies
+    cityMoviePool.push(...koreanMovies.slice(0, Math.floor(Math.random() * 3) + 5)); // 5 to 7
 
-  const cityMovies = movies.filter(m => cityMovieCategories.includes(m.categoryId));
-
-  const showTimes = ['10:00 AM', '11:30 AM', '02:00 PM', '04:30 PM', '06:00 PM', '07:30 PM', '09:00 PM', '10:30 PM'];
-
-  cityTheaters.forEach(theater => {
-    const moviesInTheater = deterministicShuffle(cityMovies, theater.id).slice(0, 3);
+    // Add other categories
+    switch (cityId) {
+        case 'mumbai':
+            cityMoviePool.push(...bollywoodMovies.slice(0, 5));
+            cityMoviePool.push(...hollywoodMovies.slice(0, 5));
+            cityMoviePool.push(...kollywoodMovies.slice(0, 2));
+            break;
+        case 'delhi':
+            cityMoviePool.push(...bollywoodMovies.slice(0, 6));
+            cityMoviePool.push(...hollywoodMovies.slice(0, 4));
+            cityMoviePool.push(...japaneseMovies.slice(0, 2));
+            break;
+        case 'bangalore':
+            cityMoviePool.push(...hollywoodMovies.slice(0, 4));
+            cityMoviePool.push(...kollywoodMovies.slice(0, 3));
+            cityMoviePool.push(...bollywoodMovies.slice(0, 3));
+            cityMoviePool.push(...japaneseMovies.slice(0, 2));
+            break;
+        case 'chennai':
+            cityMoviePool.push(...kollywoodMovies.slice(0, 7));
+            cityMoviePool.push(...hollywoodMovies.slice(0, 3));
+            cityMoviePool.push(...bollywoodMovies.slice(0, 2));
+            break;
+        case 'hyderabad':
+            cityMoviePool.push(...kollywoodMovies.slice(0, 4));
+            cityMoviePool.push(...bollywoodMovies.slice(0, 4));
+            cityMoviePool.push(...hollywoodMovies.slice(0, 4));
+            break;
+        case 'kolkata':
+            cityMoviePool.push(...bollywoodMovies.slice(0, 5));
+            cityMoviePool.push(...hollywoodMovies.slice(0, 4));
+            cityMoviePool.push(...japaneseMovies.slice(0, 3));
+            break;
+        default:
+            cityMoviePool.push(...hollywoodMovies.slice(0,5), ...bollywoodMovies.slice(0,5));
+    }
     
-    moviesInTheater.forEach(movie => {
-      const timesForMovie = deterministicShuffle(showTimes, movie.id).slice(0, 3);
-      
-      timesForMovie.forEach(time => {
-        const showId = `s${showIdCounter++}`;
-        cityShows.push({
-          id: showId,
-          movieId: movie.id,
-          theaterId: theater.id,
-          time: time,
-          date: '2024-08-01', // Static date for simplicity
-          seats: generateSeats(showId),
-        });
-      });
-    });
-  });
+    // Remove duplicates
+    const uniqueMovieIds = new Set(cityMoviePool.map(m => m.id));
+    const finalMoviePool = Array.from(uniqueMovieIds).map(id => movies.find(m => m.id === id)!);
 
-  return cityShows;
+
+    const showTimes = ['10:00 AM', '11:30 AM', '02:00 PM', '04:30 PM', '06:00 PM', '07:30 PM', '09:00 PM', '10:30 PM'];
+
+    cityTheaters.forEach(theater => {
+        // Each theater shows 3-5 movies
+        const moviesInTheater = deterministicShuffle(finalMoviePool, theater.id).slice(0, Math.floor(Math.random() * 3) + 3);
+        
+        moviesInTheater.forEach(movie => {
+            // Each movie has 2-4 showtimes
+            const timesForMovie = deterministicShuffle(showTimes, movie.id).slice(0, Math.floor(Math.random() * 3) + 2);
+            
+            timesForMovie.forEach(time => {
+                const showId = `s${showIdCounter++}`;
+                cityShows.push({
+                    id: showId,
+                    movieId: movie.id,
+                    theaterId: theater.id,
+                    time: time,
+                    date: '2024-08-01', // Static date for simplicity
+                    seats: generateSeats(showId),
+                });
+            });
+        });
+    });
+
+    return cityShows;
 };
 
-export const shows: Show[] = cities.flatMap(city => generateShowsForCity(city.id));
 
-    
+export const shows: Show[] = cities.flatMap(city => generateShowsForCity(city.id));
