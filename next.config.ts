@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'www.themoviedb.org',
+        hostname: 'image.tmdb.org',
         port: '',
         pathname: '/**',
       },
