@@ -1,3 +1,4 @@
+
 import type { City, Movie, Theater, Show, Seat, MovieCategory } from './types';
 
 export const cities: City[] = [
@@ -89,7 +90,22 @@ export const theaters: Theater[] = [
   { id: 't13', name: 'Star Theatre', cityId: 'kolkata', address: 'Hatibagan' },
 ];
 
-const generateSeats = (): Seat[][] => {
+const deterministicShuffle = <T>(arr: T[], seed: string): T[] => {
+  let i = arr.length;
+  let s = seed.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const result = [...arr];
+  while (i > 0) {
+    s = (s * 9301 + 49297) % 233280;
+    const rnd = s / 233280;
+    const index = Math.floor(rnd * i);
+    i--;
+    [result[i], result[index]] = [result[index], result[i]];
+  }
+  return result;
+};
+
+
+const generateSeats = (showId: string): Seat[][] => {
   const seats: Seat[][] = [];
   const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
   const cols = 14;
@@ -100,11 +116,15 @@ const generateSeats = (): Seat[][] => {
       if (j === 4 || j === 11) {
         row.push({ id: `gap-${i}-${j}`, row: rows[i], number: j, status: 'booked', isGap: true });
       } else {
+        const seatId = `${rows[i]}${j}`;
+        // Pseudo-random but deterministic booking status
+        const hash = (showId.charCodeAt(0) || 1) * i * j;
+        const isBooked = (hash % 10) < 3; // ~30% chance of being booked
         row.push({
-          id: `${rows[i]}${j}`,
+          id: seatId,
           row: rows[i],
           number: j,
-          status: Math.random() > 0.7 ? 'booked' : 'available', // Some seats are pre-booked
+          status: isBooked ? 'booked' : 'available',
         });
       }
     }
@@ -119,7 +139,6 @@ const generateShowsForCity = (cityId: string) => {
   const cityShows: Show[] = [];
   let showIdCounter = parseInt(`${cities.findIndex(c => c.id === cityId)}00`);
 
-  // Simple logic to have different movie distributions per city
   const cityMovieCategories = {
     mumbai: ['bollywood', 'hollywood', 'kollywood'],
     delhi: ['bollywood', 'hollywood'],
@@ -134,21 +153,20 @@ const generateShowsForCity = (cityId: string) => {
   const showTimes = ['10:00 AM', '11:30 AM', '02:00 PM', '04:30 PM', '06:00 PM', '07:30 PM', '09:00 PM', '10:30 PM'];
 
   cityTheaters.forEach(theater => {
-    // Assign 2-4 random movies to each theater
-    const moviesInTheater = [...cityMovies].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 3) + 2);
+    const moviesInTheater = deterministicShuffle(cityMovies, theater.id).slice(0, 3);
     
     moviesInTheater.forEach(movie => {
-      // Give each movie 1-3 showtimes
-      const timesForMovie = [...showTimes].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 3) + 1);
+      const timesForMovie = deterministicShuffle(showTimes, movie.id).slice(0, 3);
       
       timesForMovie.forEach(time => {
+        const showId = `s${showIdCounter++}`;
         cityShows.push({
-          id: `s${showIdCounter++}`,
+          id: showId,
           movieId: movie.id,
           theaterId: theater.id,
           time: time,
           date: '2024-08-01', // Static date for simplicity
-          seats: generateSeats(),
+          seats: generateSeats(showId),
         });
       });
     });
@@ -158,3 +176,5 @@ const generateShowsForCity = (cityId: string) => {
 };
 
 export const shows: Show[] = cities.flatMap(city => generateShowsForCity(city.id));
+
+    
