@@ -1,17 +1,18 @@
 "use client";
 
-import { useState, useTransition, useEffect } from 'react';
+import { useState, useTransition } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import type { Movie, Show, Theater, Seat } from '@/lib/types';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import { Info, Armchair, X, Check, Ticket, AlertCircle } from 'lucide-react';
+import { Info, X, Check, Ticket, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { attemptToLockSeat, attemptToReleaseSeat, processPaymentAndBook } from '@/app/actions';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Label } from './ui/label';
+import { MoonIcon } from './icons/MoonIcon';
 
 type SeatSelectionProps = {
   initialShow: Show;
@@ -32,38 +33,41 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
 
   const handleSeatClick = (seat: Seat) => {
     if (!user) return;
-    if (seat.status === 'booked' || (seat.status === 'locked' && !selectedSeats.some(s => s.id === seat.id))) {
+
+    const isCurrentlySelected = selectedSeats.some(s => s.id === seat.id);
+
+    // Block clicking on booked seats, or locked seats not selected by the current user
+    if (seat.status === 'booked' || (seat.status === 'locked' && !isCurrentlySelected)) {
       return;
     }
 
     startTransition(async () => {
-      const isCurrentlySelected = selectedSeats.some(s => s.id === seat.id);
       if (isCurrentlySelected) {
         // Deselecting seat
         const result = await attemptToReleaseSeat(show.id, seat.id, user.id);
         if (result.success) {
           setSelectedSeats(prev => prev.filter(s => s.id !== seat.id));
-          updateSeatStatus(seat.id, 'available');
+          updateSeatStatusInUI(seat.id, 'available');
         }
       } else {
         // Selecting seat
         const result = await attemptToLockSeat(show.id, seat.id, user.id);
         if (result.success) {
           setSelectedSeats(prev => [...prev, seat]);
-          updateSeatStatus(seat.id, 'selected');
+          updateSeatStatusInUI(seat.id, 'selected');
         } else {
           toast({
             variant: 'destructive',
             title: 'Seat Unavailable',
             description: result.error,
           });
-          updateSeatStatus(seat.id, 'locked');
+          // Potentially refresh all seat statuses from server here
         }
       }
     });
   };
 
-  const updateSeatStatus = (seatId: string, status: Seat['status']) => {
+  const updateSeatStatusInUI = (seatId: string, status: Seat['status']) => {
     setShow(prevShow => {
       const newSeats = prevShow.seats.map(row => 
         row.map(seat => seat.id === seatId ? { ...seat, status } : seat)
@@ -85,6 +89,7 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
             if (result && !result.success) {
                 setBookingError(result.error || 'An unknown error occurred.');
                 setSelectedSeats([]);
+                 // It's good practice to refresh show data to get latest seat statuses
             }
             // On success, server action redirects, so no client-side change is needed.
         } catch (error) {
@@ -94,48 +99,38 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
     });
   };
   
-  const getSeatClass = (status: Seat['status']) => {
-    const isSelected = status === 'selected';
-    const isLocked = status === 'locked';
-    const isBooked = status === 'booked';
-    return cn(
-      'cursor-pointer transition-colors',
-      isSelected && 'text-primary',
-      isLocked && 'text-yellow-500 cursor-not-allowed',
-      isBooked && 'text-muted-foreground/50 cursor-not-allowed',
-      !isBooked && !isLocked && 'hover:text-primary/80'
-    );
-  };
-
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div className="lg:col-span-2">
         <Card>
           <CardHeader>
             <CardTitle>Select Your Seats</CardTitle>
-            <CardDescription>Screen is this way</CardDescription>
+            <CardDescription>The screen is at the front.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col items-center">
-            <div className="w-full h-2 mb-8 bg-foreground rounded-full"></div>
+            <div className="w-full h-2 mb-8 bg-foreground rounded-full shadow-[0_0_15px] shadow-primary/50"></div>
             <div className="space-y-2">
               {show.seats.map((row, rowIndex) => (
                 <div key={rowIndex} className="flex items-center gap-2">
                   <div className="w-4 text-sm font-bold text-muted-foreground">{row[0].row}</div>
-                  {row.map(seat => (
-                    <Armchair
-                      key={seat.id}
-                      className={getSeatClass(seat.status)}
-                      onClick={() => handleSeatClick(seat)}
-                    />
-                  ))}
+                  {row.map(seat => {
+                    const isSelected = selectedSeats.some(s => s.id === seat.id);
+                    return (
+                        <MoonIcon
+                            key={seat.id}
+                            status={isSelected ? 'selected' : seat.status}
+                            onClick={() => handleSeatClick({ ...seat, status: isSelected ? 'selected' : seat.status })}
+                        />
+                    );
+                  })}
                 </div>
               ))}
             </div>
-            <div className="flex justify-center gap-6 mt-8 text-sm">
-                <div className="flex items-center gap-2"><Armchair className="text-foreground" /> Available</div>
-                <div className="flex items-center gap-2"><Armchair className="text-primary" /> Selected</div>
-                <div className="flex items-center gap-2"><Armchair className="text-yellow-500" /> Locked</div>
-                <div className="flex items-center gap-2"><Armchair className="text-muted-foreground/50" /> Booked</div>
+            <div className="flex justify-center flex-wrap gap-x-6 gap-y-2 mt-8 text-sm">
+                <div className="flex items-center gap-2"><MoonIcon status="available" /> Available</div>
+                <div className="flex items-center gap-2"><MoonIcon status="selected" /> Selected</div>
+                <div className="flex items-center gap-2"><MoonIcon status="locked" /> Locked</div>
+                <div className="flex items-center gap-2"><MoonIcon status="booked" /> Booked</div>
             </div>
           </CardContent>
         </Card>

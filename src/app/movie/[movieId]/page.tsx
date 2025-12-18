@@ -52,7 +52,7 @@ export default function MovieDetailPage({ params }: { params: { movieId: string 
         </div>
         <div className="md:col-span-2">
           <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl">{movie.title}</h1>
-          <div className="mt-4 flex items-center gap-6">
+          <div className="mt-4 flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
               <Star className="h-5 w-5 text-yellow-400" />
               <span className="font-semibold">{movie.rating}/10</span>
@@ -61,7 +61,7 @@ export default function MovieDetailPage({ params }: { params: { movieId: string 
               <Clock className="h-5 w-5 text-muted-foreground" />
               <span className="text-muted-foreground">{movie.duration} min</span>
             </div>
-            <Badge>{movie.genre}</Badge>
+            {movie.genres.map(genre => <Badge key={genre} variant="secondary">{genre}</Badge>)}
           </div>
           <p className="mt-6 text-muted-foreground">{movie.description}</p>
           

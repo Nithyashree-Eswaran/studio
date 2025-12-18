@@ -5,6 +5,11 @@ export interface User {
 }
 
 export interface City {
+  id:string;
+  name: string;
+}
+
+export interface MovieCategory {
   id: string;
   name: string;
 }
@@ -14,9 +19,10 @@ export interface Movie {
   title: string;
   description: string;
   duration: number; // in minutes
-  genre: string;
+  genres: string[];
   rating: number; // out of 10
   posterImageId: string;
+  categoryId: string;
 }
 
 export interface Theater {

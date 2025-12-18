@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Star, Clock } from 'lucide-react';
+import { Star } from 'lucide-react';
 import type { Movie } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Badge } from './ui/badge';
@@ -15,9 +15,9 @@ export function MovieCard({ movie }: MovieCardProps) {
   const placeholder = PlaceHolderImages.find((p) => p.id === movie.posterImageId);
 
   return (
-    <Card className="flex h-full flex-col overflow-hidden transition-all hover:shadow-xl">
-      <CardHeader className="p-0">
-        <div className="relative aspect-[2/3] w-full">
+    <Card className="flex h-full flex-col overflow-hidden transition-all hover:shadow-xl bg-card border-transparent hover:border-primary">
+      <div className="relative aspect-[2/3] w-full">
+        <Link href={`/movie/${movie.id}`} className="block w-full h-full">
           {placeholder && (
             <Image
               src={placeholder.imageUrl}
@@ -27,24 +27,20 @@ export function MovieCard({ movie }: MovieCardProps) {
               data-ai-hint={placeholder.imageHint}
             />
           )}
-        </div>
-      </CardHeader>
-      <CardContent className="flex-grow p-4">
-        <CardTitle className="mb-2 line-clamp-1 text-lg">{movie.title}</CardTitle>
+        </Link>
+      </div>
+      <CardContent className="flex-grow p-3">
+        <h3 className="mb-2 font-semibold line-clamp-1">{movie.title}</h3>
         <div className="flex items-center justify-between text-sm text-muted-foreground">
-            <Badge variant="outline">{movie.genre}</Badge>
-            <div className="flex items-center gap-1">
-                <Star className="h-4 w-4 text-yellow-400" />
-                <span>{movie.rating}/10</span>
-            </div>
-            <div className="flex items-center gap-1">
-                <Clock className="h-4 w-4" />
-                <span>{movie.duration} min</span>
-            </div>
+          <div className="flex items-center gap-1">
+            <Star className="h-4 w-4 text-yellow-400" />
+            <span>{movie.rating}/10</span>
+          </div>
+          <Badge variant="outline">{movie.genres[0]}</Badge>
         </div>
       </CardContent>
-      <CardFooter className="p-4 pt-0">
-        <Button asChild className="w-full">
+      <CardFooter className="p-3 pt-0">
+        <Button asChild className="w-full" variant="secondary">
           <Link href={`/movie/${movie.id}`}>Book Now</Link>
         </Button>
       </CardFooter>

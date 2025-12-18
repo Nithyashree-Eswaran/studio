@@ -40,7 +40,7 @@ export function SignupForm() {
 
   return (
     <Card className="w-full max-w-sm">
-      <CardHeader>
+      <CardHeader className="items-center text-center">
         <CardTitle className="text-2xl">Sign Up</CardTitle>
         <CardDescription>Create an account to start booking tickets.</CardDescription>
       </CardHeader>
