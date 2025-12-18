@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useEffect } from 'react';
 import type { Movie, Show, Theater, Seat } from '@/lib/types';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card';
@@ -13,7 +14,6 @@ import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Label } from './ui/label';
 import { MoonIcon } from './icons/MoonIcon';
 import { Badge } from './ui/badge';
-import { useRouter } from 'next/navigation';
 
 type SeatSelectionProps = {
   initialShow: Show;
@@ -32,7 +32,12 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
   const [isPending, startTransition] = useTransition();
   const [paymentChoice, setPaymentChoice] = useState('success');
   const [bookingError, setBookingError] = useState<string | null>(null);
-  const router = useRouter();
+
+  // This effect ensures that if the server component passes updated `initialShow` data
+  // (e.g., after a revalidation), our client component's state is synchronized.
+  useEffect(() => {
+    setShow(initialShow);
+  }, [initialShow]);
 
 
   const handleSeatClick = (seat: Seat) => {
@@ -40,18 +45,32 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
 
     const isCurrentlySelected = selectedSeats.some(s => s.id === seat.id);
 
+    // Prevent clicking on already booked seats or seats locked by others
     if (seat.status === 'booked' || (seat.status === 'locked' && !isCurrentlySelected)) {
+      toast({
+          variant: 'destructive',
+          title: 'Seat Unavailable',
+          description: `This seat is already ${seat.status}.`,
+      });
       return;
     }
 
     startTransition(async () => {
       if (isCurrentlySelected) {
+        // Deselecting a seat
         const result = await attemptToReleaseSeat(show.id, seat.id, MOCK_USER_ID);
         if (result.success) {
           setSelectedSeats(prev => prev.filter(s => s.id !== seat.id));
-          updateSeatStatusInUI(seat.id, 'available');
+          // The UI will update automatically on the next re-render due to revalidatePath
+        } else {
+           toast({
+            variant: 'destructive',
+            title: 'Error Releasing Seat',
+            description: 'Could not release the seat. Please refresh.',
+          });
         }
       } else {
+        // Selecting a new seat
         if (selectedSeats.length >= 10) {
             toast({
                 variant: 'destructive',
@@ -63,24 +82,15 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
         const result = await attemptToLockSeat(show.id, seat.id, MOCK_USER_ID);
         if (result.success) {
           setSelectedSeats(prev => [...prev, { ...seat, status: 'selected' }]);
-          updateSeatStatusInUI(seat.id, 'selected');
+           // The UI will update automatically on the next re-render due to revalidatePath
         } else {
           toast({
             variant: 'destructive',
             title: 'Seat Unavailable',
-            description: result.error,
+            description: result.error || 'This seat could not be locked.',
           });
         }
       }
-    });
-  };
-
-  const updateSeatStatusInUI = (seatId: string, status: Seat['status']) => {
-    setShow(prevShow => {
-      const newSeats = prevShow.seats.map(row => 
-        row.map(seat => seat.id === seatId ? { ...seat, status } : seat)
-      );
-      return { ...prevShow, seats: newSeats };
     });
   };
 
@@ -94,14 +104,15 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
 
         try {
             const result = await processPaymentAndBook(show.id, seatIds, MOCK_USER_ID, paymentSuccess);
+            // The action now handles redirection on success.
+            // If it returns, it means there was an error or payment failure.
             if (result && !result.success) {
                 setBookingError(result.error || 'An unknown error occurred.');
-                setSelectedSeats([]);
-            } else if (result?.booking?.id) {
-              router.push(`/confirmation/${result.booking.id}`);
+                setSelectedSeats([]); // Clear selection on failure
             }
         } catch (error) {
-            setBookingError('An unexpected error occurred during booking.');
+            // This will catch unexpected server errors from the action
+            setBookingError('An unexpected error occurred during booking. Please try again.');
             setSelectedSeats([]);
         }
     });
@@ -122,15 +133,15 @@ export function SeatSelection({ initialShow, movie, theater }: SeatSelectionProp
                 <div key={rowIndex} className="flex items-center gap-1.5 sm:gap-2">
                   <div className="w-4 text-sm font-bold text-muted-foreground">{row[0].row}</div>
                   {row.map(seat => {
-                    const isSelected = selectedSeats.some(s => s.id === seat.id);
+                    const isSelectedByCurrentUser = selectedSeats.some(s => s.id === seat.id);
                     if (seat.isGap) {
                         return <div key={seat.id} className="w-4 h-6 sm:w-6 sm:h-6" />;
                     }
                     return (
                         <MoonIcon
                             key={seat.id}
-                            status={isSelected ? 'selected' : seat.status}
-                            onClick={() => handleSeatClick({ ...seat, status: isSelected ? 'selected' : seat.status })}
+                            status={isSelectedByCurrentUser ? 'selected' : seat.status}
+                            onClick={() => handleSeatClick({ ...seat, status: isSelectedByCurrentUser ? 'selected' : seat.status })}
                         />
                     );
                   })}
