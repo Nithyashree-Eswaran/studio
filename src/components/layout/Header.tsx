@@ -4,11 +4,10 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import Logo from './Logo';
-import { UserCircle, LogOut } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
 const Header = () => {
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated } = useAuth();
   const pathname = usePathname();
 
   const isAuthPage = pathname === '/' || pathname === '/signup';
@@ -20,23 +19,12 @@ const Header = () => {
           <Logo />
         </Link>
         <div className="flex items-center gap-4">
-          {isAuthenticated ? (
-            <>
-              <div className="flex items-center gap-2 text-foreground">
-                <UserCircle className="h-5 w-5" />
-                <span className="text-sm font-medium">{user?.name}</span>
-              </div>
-              <Button variant="ghost" size="sm" onClick={logout} className="text-foreground hover:bg-muted">
-                <LogOut className="mr-2 h-4 w-4" />
-                Logout
+          {!isAuthenticated && isAuthPage && (
+             <Button asChild variant="outline">
+                <Link href={pathname === '/' ? '/signup' : '/'}>
+                  {pathname === '/' ? 'Sign Up' : 'Login'}
+                </Link>
               </Button>
-            </>
-          ) : (
-            !isAuthPage && (
-              <Button asChild variant="default">
-                <Link href="/">Login</Link>
-              </Button>
-            )
           )}
         </div>
       </div>

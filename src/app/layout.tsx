@@ -4,7 +4,7 @@ import './globals.css';
 import { cn } from '@/lib/utils';
 import { Providers } from './providers';
 import { Toaster } from '@/components/ui/toaster';
-import Header from '@/components/layout/Header';
+import { SidebarProvider } from '@/components/ui/sidebar';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -22,11 +22,10 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body className={cn('min-h-screen bg-background font-sans antialiased', inter.variable)}>
         <Providers>
-          <div className="relative flex min-h-screen flex-col">
-            <Header />
-            <main className="flex-1">{children}</main>
-          </div>
-          <Toaster />
+          <SidebarProvider>
+            {children}
+            <Toaster />
+          </SidebarProvider>
         </Providers>
       </body>
     </html>
