@@ -64,7 +64,7 @@ export const movies: Movie[] = [
   { id: 'b2', title: 'Jawan', description: 'A high-octane action thriller which outlines the emotional journey of a man who is set to rectify the wrongs in the society.', duration: 169, genres: ['Action', 'Drama'], rating: 7.6, posterImageId: 'jawan-poster', categoryId: 'bollywood' },
   { id: 'b3', title: '3 Idiots', description: 'Two friends are searching for their long lost companion. They revisit their college days and recall the memories of their friend who inspired them to think differently.', duration: 170, genres: ['Comedy', 'Drama'], rating: 8.4, posterImageId: '3-idiots-poster', categoryId: 'bollywood' },
   { id: 'b4', title: 'Andhadhun', description: 'A series of mysterious events change the life of a blind pianist, who must now report a crime that he should technically not know about.', duration: 139, genres: ['Thriller', 'Crime'], rating: 8.2, posterImageId: 'andhadhun-poster', categoryId: 'bollywood' },
-  { id: 'b5', title: 'Brahmāstra', description: 'A DJ with a mysterious connection to fire, must venture into a world of celestial weapons to prevent the balance of power from being disrupted.', duration: 167, genres: ['Fantasy', 'Action'], rating: 6.9, posterImageId: 'brahmastra-poster', categoryId: 'bollywood' },
+  { id: 'b5', title: 'Brahmāstra: Part One – Shiva', description: 'A DJ with a mysterious connection to fire, must venture into a world of celestial weapons to prevent the balance of power from being disrupted.', duration: 167, genres: ['Fantasy', 'Action'], rating: 6.9, posterImageId: 'brahmastra-poster', categoryId: 'bollywood' },
 
   // Japanese
   { id: 'j1', title: 'Your Name', description: 'Two strangers find themselves linked in a bizarre way. When a connection forms, will distance be the only thing to keep them apart?', duration: 106, genres: ['Romance', 'Fantasy'], rating: 8.8, posterImageId: 'your-name-poster', categoryId: 'japanese' },
@@ -77,7 +77,7 @@ export const movies: Movie[] = [
 const theaterNames = [
     'Cineplex', 'Multiplex', 'Grand', 'Regal', 'Palace', 'Starlight', 'Liberty', 'Gopalan', 'Sathyam', 'Prasads',
     'Nandan', 'Wave', 'AGS', 'Asian', 'Star', 'Apsara', 'Plaza', 'INOX', 'PVR', 'Metro', 'Aura', 'Galaxy', 'Miraj',
-    'Fun', 'Gold', 'Cinepolis', 'Carnival', 'Mukta', 'IMAX', '4DX'
+    'Fun', 'Gold', 'Cinepolis', 'Carnival', 'Mukta', 'IMAX', '4DX', 'Orion', 'Phoenix', 'Cosmos', 'Forum', 'Lido'
 ];
 const theaterLocations = [
     'Andheri', 'Bandra', 'Colaba', 'Juhu', 'Marine Lines', 'Connaught Place', 'Saket', 'Noida', 'Gurgaon', 'Koramangala',
@@ -127,22 +127,6 @@ const generateTheaters = (): Theater[] => {
 
 export const theaters: Theater[] = generateTheaters();
 
-const deterministicShuffle = <T>(arr: T[], seed: string): T[] => {
-  let i = arr.length;
-  // A simple seed hashing function
-  let s = seed.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  const rand = sfc32(s,s,s,s);
-  const result = [...arr]; // Create a mutable copy
-
-  while (i > 0) {
-    const index = Math.floor(rand() * i);
-    i--;
-    [result[i], result[index]] = [result[index], result[i]];
-  }
-  return result;
-};
-
-
 const generateSeats = (showId: string): Seat[][] => {
   const seats: Seat[][] = [];
   const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
@@ -159,7 +143,10 @@ const generateSeats = (showId: string): Seat[][] => {
         row.push({ id: `gap-${i}-${j}`, row: rows[i], number: j, status: 'booked', isGap: true });
       } else {
         const seatId = `${showId}-${rows[i]}${j}`;
-        const isBooked = rand() < 0.3; // ~30% chance of being booked
+        // Ensure deterministic booking status based on a seed derived from the show and seat ID
+        const seatSeed = seatId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+        const seatRand = sfc32(seatSeed, seatSeed, seatSeed, seatSeed);
+        const isBooked = seatRand() < 0.3; // ~30% chance of being booked
         row.push({
           id: seatId,
           row: rows[i],
