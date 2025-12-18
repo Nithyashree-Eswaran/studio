@@ -143,10 +143,8 @@ const generateSeats = (showId: string): Seat[][] => {
         row.push({ id: `gap-${i}-${j}`, row: rows[i], number: j, status: 'booked', isGap: true });
       } else {
         const seatId = `${showId}-${rows[i]}${j}`;
-        // Ensure deterministic booking status based on a seed derived from the show and seat ID
-        const seatSeed = seatId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-        const seatRand = sfc32(seatSeed, seatSeed, seatSeed, seatSeed);
-        const isBooked = seatRand() < 0.3; // ~30% chance of being booked
+        // Use the show-specific seed to determine booking status
+        const isBooked = rand() < 0.3; // ~30% chance of being booked
         row.push({
           id: seatId,
           row: rows[i],
@@ -261,3 +259,5 @@ const generateShowsForCity = (cityId: string): Show[] => {
 
 
 export const shows: Show[] = cities.flatMap(city => generateShowsForCity(city.id));
+
+    

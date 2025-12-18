@@ -3,12 +3,28 @@ import { shows, movies, theaters } from './data';
 import type { Booking, Show, Seat, SeatStatus } from './types';
 
 // IN-MEMORY DATA STORE (Simulating Database and Redis)
-// In a real application, `shows` data would come from a database,
-// and `seatLocks` and `bookings` would be managed in Redis and a database respectively.
+// This needs to be a singleton-like instance to persist across requests in a dev environment.
+const globalWithBookingData = global as typeof global & {
+  inMemoryShows: Show[];
+  inMemoryBookings: Map<string, Booking>;
+  seatLocks: Map<string, { userId: string; expiry: number }>;
+};
 
-let inMemoryShows: Show[] = JSON.parse(JSON.stringify(shows)); // Deep copy to allow mutation
-const inMemoryBookings = new Map<string, Booking>();
-const seatLocks = new Map<string, { userId: string; expiry: number }>(); // Simulates Redis locks
+// Initialize only once
+if (!globalWithBookingData.inMemoryShows) {
+  globalWithBookingData.inMemoryShows = JSON.parse(JSON.stringify(shows)); // Deep copy to allow mutation
+}
+if (!globalWithBookingData.inMemoryBookings) {
+    globalWithBookingData.inMemoryBookings = new Map<string, Booking>();
+}
+if (!globalWithBookingData.seatLocks) {
+    globalWithBookingData.seatLocks = new Map<string, { userId: string; expiry: number }>();
+}
+
+const inMemoryShows = globalWithBookingData.inMemoryShows;
+const inMemoryBookings = globalWithBookingData.inMemoryBookings;
+const seatLocks = globalWithBookingData.seatLocks;
+
 
 const LOCK_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
 
@@ -21,14 +37,14 @@ export async function getShowDetails(showId: string) {
   if (!show) return null;
 
   // Clone the show object to avoid in-place mutations affecting the "DB" state directly during a request
-  show = JSON.parse(JSON.stringify(show));
+  const showForRequest: Show = JSON.parse(JSON.stringify(show));
 
-  const movie = movies.find((m) => m.id === show.movieId);
-  const theater = theaters.find((t) => t.id === show.theaterId);
+  const movie = movies.find((m) => m.id === showForRequest.movieId);
+  const theater = theaters.find((t) => t.id === showForRequest.theaterId);
 
   // Check for expired locks and update seat status for the current request
   const now = Date.now();
-  for (const row of show.seats) {
+  for (const row of showForRequest.seats) {
     for (const seat of row) {
       if (seat.isGap) continue;
       const lockKey = `${showId}-${seat.id}`;
@@ -47,7 +63,7 @@ export async function getShowDetails(showId: string) {
     }
   }
 
-  return { show, movie, theater };
+  return { show: showForRequest, movie, theater };
 }
 
 
