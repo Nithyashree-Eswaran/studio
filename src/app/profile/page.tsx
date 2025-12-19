@@ -97,7 +97,7 @@ export default async function ProfilePage() {
                 <CardContent className="space-y-2">
                     <ProfileSettingItem icon={Pencil} label="Edit Name" href="#" />
                     <ProfileSettingItem icon={MapPin} label="Change City" href="/city-select" />
-                    <ProfileSetting-item icon={Bell} label="Notification Settings" href="#" />
+                    <ProfileSettingItem icon={Bell} label="Notification Settings" href="#" />
                     <ProfileSettingItem icon={Palette} label="Dark Mode" href="#" />
                     <ProfileSettingItem icon={LogOut} label="Logout" href="/login" />
                 </CardContent>
