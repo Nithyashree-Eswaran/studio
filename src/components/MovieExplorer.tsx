@@ -6,7 +6,7 @@ import { movieCategories, genres as allGenres } from '@/lib/data';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { MovieCard } from '@/components/MovieCard';
-import { Search } from 'lucide-react';
+import { Search, Clapperboard, VenetianMask } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -111,7 +111,7 @@ export function MovieExplorer({ movies, theaters }: MovieExplorerProps) {
         <>
             {filteredMovies.length > 0 && (
                 <div className="space-y-6">
-                    <h2 className="text-2xl font-bold">Movies</h2>
+                    <h2 className="text-2xl font-bold flex items-center gap-3"><Clapperboard /> Movies</h2>
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                         {filteredMovies.map(movie => <MovieCard key={movie.id} movie={movie} />)}
                     </div>
@@ -119,11 +119,10 @@ export function MovieExplorer({ movies, theaters }: MovieExplorerProps) {
             )}
              {filteredTheaters.length > 0 && (
                 <div className="space-y-6">
-                    <h2 className="text-2xl font-bold">Theaters</h2>
+                    <h2 className="text-2xl font-bold flex items-center gap-3"><VenetianMask /> Theaters</h2>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {/* Theatre Card component would go here */}
                         {filteredTheaters.map(theater => (
-                            <div key={theater.id} className="p-4 border rounded-lg bg-card">
+                            <div key={theater.id} className="p-4 border rounded-lg bg-card hover:border-primary transition-colors">
                                 <h3 className="font-semibold">{theater.name}</h3>
                                 <p className="text-sm text-muted-foreground">{theater.address}</p>
                             </div>
@@ -133,7 +132,7 @@ export function MovieExplorer({ movies, theaters }: MovieExplorerProps) {
             )}
             {filteredMovies.length === 0 && filteredTheaters.length === 0 && (
                 <div className="text-center py-20">
-                    <h2 className="text-2xl font-semibold">No results found for "{searchTerm}"</h2>
+                    <h2 className="text-2xl font-semibold">No results found for "{searchTerm}" 🎭</h2>
                     <p className="text-muted-foreground">Try a different search term.</p>
                 </div>
             )}
@@ -149,7 +148,7 @@ export function MovieExplorer({ movies, theaters }: MovieExplorerProps) {
             </div>
           ) : (
              <div className="text-center py-10">
-                <p className="text-muted-foreground">No movies available in this category for the selected filters.</p>
+                <p className="text-muted-foreground">No movies found in this category for the selected filters 🎭</p>
             </div>
           )}
         </div>

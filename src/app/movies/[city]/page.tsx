@@ -1,6 +1,8 @@
 import { movies, cities, shows, theaters } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import { MovieExplorer } from '@/components/MovieExplorer';
+import { JaemiTymLogo } from '@/components/icons/JaemiTymLogo';
+import Link from 'next/link';
 
 export function generateStaticParams() {
   return cities.map((city) => ({
@@ -22,6 +24,15 @@ export default function MoviesPage({ params }: { params: { city: string } }) {
   const moviesInCity = movies.filter(m => movieIdsInCity.includes(m.id));
 
   return (
+    <>
+      <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container flex h-14 items-center">
+            <Link href="/" className="mr-6 flex items-center space-x-2">
+                <JaemiTymLogo className="h-8 w-8" />
+                <span className="hidden font-bold sm:inline-block">JaemiTym</span>
+            </Link>
+        </div>
+      </header>
       <div className="container max-w-7xl py-12">
         <h1 className="mb-2 text-3xl font-bold tracking-tight">Now Showing in <span className="text-primary">{city.name}</span></h1>
         <p className="mb-8 text-muted-foreground">Explore the best movies and theaters in town</p>
@@ -31,5 +42,6 @@ export default function MoviesPage({ params }: { params: { city: string } }) {
           theaters={theatersInCity}
         />
       </div>
+    </>
   );
 }

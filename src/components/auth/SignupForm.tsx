@@ -10,6 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { JaemiTymLogo } from '../icons/JaemiTymLogo';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -32,17 +33,17 @@ export function SignupForm() {
 
     function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    // Simulate signup and immediate login
-     setTimeout(() => {
+    setTimeout(() => {
         router.push('/city-select');
-    }, 1000); // Simulate network delay
+    }, 1000); 
   }
 
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-full max-w-sm border-0 bg-transparent shadow-none sm:border-solid sm:bg-card sm:shadow-lg">
       <CardHeader className="items-center text-center">
-        <CardTitle className="text-2xl">Sign Up</CardTitle>
-        <CardDescription>Create an account to start booking tickets.</CardDescription>
+        <JaemiTymLogo className="mb-4 h-12 w-12" />
+        <CardTitle className="text-2xl">Create your JaemiTym</CardTitle>
+        <CardDescription>to start your time for entertainment.</CardDescription>
       </CardHeader>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
