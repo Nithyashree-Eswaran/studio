@@ -1,5 +1,15 @@
+import type { City, Movie, Theater, Show, Seat, MovieCategory, User } from './types';
 
-import type { City, Movie, Theater, Show, Seat, MovieCategory } from './types';
+// Mock User Data
+export const mockUser: User = {
+  id: 'user-123',
+  name: 'Alex Doe',
+  email: 'alex.doe@example.com',
+  avatarUrl: 'https://i.pravatar.cc/150?u=alexdoe',
+  city: 'Mumbai',
+  createdAt: '2023-05-15T10:00:00Z',
+};
+
 
 export const cities: City[] = [
   { id: 'mumbai', name: 'Mumbai' },
@@ -64,7 +74,7 @@ export const movies: Movie[] = [
   { id: 'b2', title: 'Jawan', description: 'A high-octane action thriller which outlines the emotional journey of a man who is set to rectify the wrongs in the society.', duration: 169, genres: ['Action', 'Drama'], rating: 7.6, posterImageId: 'jawan-poster', categoryId: 'bollywood' },
   { id: 'b3', title: '3 Idiots', description: 'Two friends are searching for their long lost companion. They revisit their college days and recall the memories of their friend who inspired them to think differently.', duration: 170, genres: ['Comedy', 'Drama'], rating: 8.4, posterImageId: '3-idiots-poster', categoryId: 'bollywood' },
   { id: 'b4', title: 'Andhadhun', description: 'A series of mysterious events change the life of a blind pianist, who must now report a crime that he should technically not know about.', duration: 139, genres: ['Thriller', 'Crime'], rating: 8.2, posterImageId: 'andhadhun-poster', categoryId: 'bollywood' },
-  { id: 'b5', title: 'Brahmāstra: Part One – Shiva', description: 'A DJ with a mysterious connection to fire, must venture into a world of celestial weapons to prevent the balance of power from being disrupted.', duration: 167, genres: ['Fantasy', 'Action'], rating: 6.9, posterImageId: 'brahmastra-poster', categoryId: 'bollywood' },
+  { id: 'b5', title: 'Brahmastra', description: 'A DJ with a mysterious connection to fire, must venture into a world of celestial weapons to prevent the balance of power from being disrupted.', duration: 167, genres: ['Fantasy', 'Action'], rating: 6.9, posterImageId: 'brahmastra-poster', categoryId: 'bollywood' },
 
   // Japanese
   { id: 'j1', title: 'Your Name', description: 'Two strangers find themselves linked in a bizarre way. When a connection forms, will distance be the only thing to keep them apart?', duration: 106, genres: ['Romance', 'Fantasy'], rating: 8.8, posterImageId: 'your-name-poster', categoryId: 'japanese' },
@@ -132,7 +142,8 @@ const generateSeats = (showId: string): Seat[][] => {
   const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
   const cols = 14;
   
-  // Create a seeded random generator for this specific show
+  // Use a consistent seed based on the showId to ensure seat status is deterministic
+  // but varies between different shows.
   const seed = showId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
   const rand = sfc32(seed, seed, seed, seed);
 
@@ -143,8 +154,8 @@ const generateSeats = (showId: string): Seat[][] => {
         row.push({ id: `gap-${i}-${j}`, row: rows[i], number: j, status: 'booked', isGap: true });
       } else {
         const seatId = `${showId}-${rows[i]}${j}`;
-        // Use the show-specific seed to determine booking status
-        const isBooked = rand() < 0.3; // ~30% chance of being booked
+        // ~30% chance of a seat being pre-booked.
+        const isBooked = rand() < 0.3;
         row.push({
           id: seatId,
           row: rows[i],
@@ -157,6 +168,7 @@ const generateSeats = (showId: string): Seat[][] => {
   }
   return seats;
 };
+
 
 const generateShowsForCity = (cityId: string): Show[] => {
     const cityTheaters = theaters.filter(t => t.cityId === cityId);
@@ -259,5 +271,3 @@ const generateShowsForCity = (cityId: string): Show[] => {
 
 
 export const shows: Show[] = cities.flatMap(city => generateShowsForCity(city.id));
-
-    

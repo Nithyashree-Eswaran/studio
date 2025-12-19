@@ -40,8 +40,8 @@ export function LoginForm() {
     <Card className="w-full max-w-sm border-0 bg-transparent shadow-none sm:border-solid sm:bg-card sm:shadow-lg">
         <CardHeader className="items-center text-center">
             <JaemiTymLogo className="mb-4 h-12 w-12" />
-            <CardTitle className="text-2xl">Welcome back 👋</CardTitle>
-            <CardDescription>Login to your JaemiTym account.</CardDescription>
+            <CardTitle className="text-2xl font-bold">Welcome back 👋</CardTitle>
+            <CardDescription>Login to your JaemiTym account to continue</CardDescription>
         </CardHeader>
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -79,7 +79,7 @@ export function LoginForm() {
                 </Button>
                 <div className="text-center text-sm text-muted-foreground">
                 New here?{' '}
-                <Link href="/signup" className="underline hover:text-primary">
+                <Link href="/signup" className="underline font-semibold hover:text-primary">
                     Create your JaemiTym
                 </Link>
                 </div>

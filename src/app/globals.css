@@ -27,7 +27,7 @@
   }
 
   .dark {
-    --background: 0 0 0;
+    --background: 0 0% 2%;
     --foreground: 210 40% 98%;
     --card: 240 5% 10%;
     --card-foreground: 210 40% 98%;
@@ -37,13 +37,13 @@
     --primary-foreground: 210 40% 98%;
     --secondary: 220 10% 20%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 220 10% 20%;
+    --muted: 220 10% 15%;
     --muted-foreground: 215 20.2% 65.1%;
     --accent: 263 80% 65%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 220 10% 25%;
+    --border: 220 10% 20%;
     --input: 220 10% 25%;
     --ring: 263 80% 65%;
     --radius: 0.75rem;
@@ -56,6 +56,13 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-headline;
+  }
+  p, div, span, a, button, label, input, textarea, select {
+    @apply font-body;
   }
 }
 
@@ -70,4 +77,25 @@
   50% {
     box-shadow: 0 0 35px rgba(159, 114, 255, 0.35), 0 0 50px rgba(159, 114, 255, 0.25);
   }
+}
+
+@keyframes confetti-rain {
+  0% {
+    opacity: 1;
+    transform: translateY(-100%) rotateZ(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(120vh) rotateZ(720deg);
+  }
+}
+
+.confetti {
+  position: absolute;
+  width: 8px;
+  height: 16px;
+  background-color: #f00;
+  top: 0;
+  opacity: 0;
+  animation: confetti-rain 3s ease-in-out infinite;
 }

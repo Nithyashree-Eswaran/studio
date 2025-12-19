@@ -4,7 +4,12 @@ import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
+const inter = Inter({ 
+  subsets: ['latin'], 
+  variable: '--font-sans',
+  weight: ['400', '500', '600', '700']
+});
+
 const poppins = Poppins({
   subsets: ['latin'],
   weight: ['300', '400', '600', '700'],
@@ -25,7 +30,7 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body
         className={cn(
-          'min-h-screen bg-black font-sans antialiased',
+          'min-h-screen bg-background font-body antialiased',
           inter.variable,
           poppins.variable
         )}

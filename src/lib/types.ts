@@ -2,6 +2,9 @@ export interface User {
   id: string;
   email: string;
   name: string;
+  avatarUrl?: string;
+  city: string;
+  createdAt: string;
 }
 
 export interface City {
@@ -60,4 +63,5 @@ export interface Booking {
   showTime: string;
   seatNumbers: string[];
   bookingTime: Date;
+  posterImageId?: string; // Add poster for booking history
 }
