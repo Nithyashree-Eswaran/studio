@@ -1,11 +1,15 @@
+'use client';
+
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { mockUser } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Pencil, User, Mail, MapPin, Calendar, Bell, Palette, LogOut, ChevronRight, Edit } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState, useRef } from "react";
+import type { User as UserType } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const ProfileSettingItem = ({ icon: Icon, label, href }: { icon: React.ElementType, label: string, href: string }) => (
     <Link href={href}>
@@ -18,8 +22,18 @@ const ProfileSettingItem = ({ icon: Icon, label, href }: { icon: React.ElementTy
 );
 
 
-export default async function ProfilePage() {
-  const user = mockUser;
+export default function ProfilePage() {
+  const [user, setUser] = useState<UserType | null>(null);
+  const [loading, setLoading] = useState(true);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem('jaemiTymUser');
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
+    setLoading(false);
+  }, []);
 
   const getInitials = (name: string) => {
     const names = name.split(' ');
@@ -27,6 +41,58 @@ export default async function ProfilePage() {
       return `${names[0][0]}${names[names.length - 1][0]}`;
     }
     return name.substring(0, 2);
+  }
+
+  const handleAvatarClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && user) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const newPhotoUrl = reader.result as string;
+        const updatedUser = { ...user, avatarUrl: newPhotoUrl };
+        setUser(updatedUser);
+        localStorage.setItem('jaemiTymUser', JSON.stringify(updatedUser));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  if (loading) {
+    return (
+      <>
+        <AppHeader />
+        <div className="container max-w-4xl py-12">
+            <div className="flex flex-col items-center text-center mb-12">
+                <Skeleton className="h-28 w-28 rounded-full mb-4" />
+                <Skeleton className="h-8 w-48 mb-2" />
+                <Skeleton className="h-5 w-64" />
+            </div>
+            <div className="grid md:grid-cols-2 gap-8">
+                <Skeleton className="h-64 w-full" />
+                <Skeleton className="h-64 w-full" />
+            </div>
+        </div>
+      </>
+    )
+  }
+
+  if (!user) {
+     return (
+      <>
+        <AppHeader />
+        <div className="container max-w-4xl py-12 text-center">
+            <h1 className="text-2xl font-bold">Please log in</h1>
+            <p className="text-muted-foreground">You need to be logged in to view your profile.</p>
+            <Button asChild className="mt-4">
+                <Link href="/login">Go to Login</Link>
+            </Button>
+        </div>
+      </>
+     )
   }
 
   return (
@@ -40,9 +106,16 @@ export default async function ProfilePage() {
                 <AvatarImage src={user.avatarUrl} alt={user.name} />
                 <AvatarFallback className="text-3xl">{getInitials(user.name)}</AvatarFallback>
               </Avatar>
-              <Button size="icon" className="absolute bottom-0 right-0 rounded-full h-8 w-8 border-2 border-background">
+              <Button size="icon" className="absolute bottom-0 right-0 rounded-full h-8 w-8 border-2 border-background" onClick={handleAvatarClick}>
                   <Edit className="h-4 w-4" />
               </Button>
+              <input 
+                type="file" 
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                className="hidden"
+                accept="image/*"
+              />
           </div>
           <h1 className="text-3xl font-bold">{user.name}</h1>
           <p className="text-muted-foreground">{user.email}</p>

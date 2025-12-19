@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { JaemiTymLogo } from "./icons/JaemiTymLogo";
 import { UserNav } from "./UserNav";
-import { mockUser } from "@/lib/data";
-import { City } from "@/lib/types";
+import type { City, User } from "@/lib/types";
 import {
   Select,
   SelectContent,
@@ -15,9 +14,18 @@ import {
 import { MapPin } from "lucide-react";
 import { cities } from "@/lib/data";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export function AppHeader({ city }: { city?: City }) {
   const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem('jaemiTymUser');
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
+  }, []);
 
   const handleCityChange = (cityId: string) => {
     router.push(`/movies/${cityId}`);
@@ -50,7 +58,7 @@ export function AppHeader({ city }: { city?: City }) {
           )}
         </div>
         <div className="flex items-center gap-4">
-          <UserNav user={mockUser} />
+          {user && <UserNav user={user} />}
         </div>
       </div>
     </header>

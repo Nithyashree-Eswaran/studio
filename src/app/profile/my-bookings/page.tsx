@@ -1,6 +1,8 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import { AppHeader } from "@/components/AppHeader";
 import { getBookingsForUser } from "@/lib/booking";
-import { mockUser } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -8,9 +10,27 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Armchair, Calendar, Clock, Clapperboard } from "lucide-react";
+import type { Booking, User } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export default async function MyBookingsPage() {
-  const userBookings = await getBookingsForUser(mockUser.id);
+export default function MyBookingsPage() {
+  const [userBookings, setUserBookings] = useState<Booking[]>([]);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem('jaemiTymUser');
+    if (storedUser) {
+      const parsedUser = JSON.parse(storedUser);
+      setUser(parsedUser);
+      getBookingsForUser(parsedUser.id).then(bookings => {
+        setUserBookings(bookings);
+        setLoading(false);
+      });
+    } else {
+      setLoading(false);
+    }
+  }, []);
   
   return (
     <>
@@ -21,7 +41,12 @@ export default async function MyBookingsPage() {
           <p className="text-muted-foreground">Here are all the movies you've booked on JaemiTym.</p>
         </div>
         
-        {userBookings.length > 0 ? (
+        {loading ? (
+          <div className="space-y-6">
+            <Skeleton className="h-48 w-full rounded-lg" />
+            <Skeleton className="h-48 w-full rounded-lg" />
+          </div>
+        ) : userBookings.length > 0 ? (
           <div className="space-y-6">
             {userBookings.map((booking, index) => {
               const placeholder = PlaceHolderImages.find(p => p.id === booking.posterImageId);
@@ -51,7 +76,7 @@ export default async function MyBookingsPage() {
                                 </div>
                                  <div className="flex items-center gap-2">
                                     <Clock className="w-4 h-4 text-primary" />
-                                    <span>{booking.showTime.split(' at ')[1]}</span>
+                                    <span>{booking.showTime}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <Armchair className="w-4 h-4 text-primary" />

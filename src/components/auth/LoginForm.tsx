@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { JaemiTymLogo } from '../icons/JaemiTymLogo';
+import { mockUser } from '@/lib/data';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
@@ -31,6 +32,15 @@ export function LoginForm() {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
+    
+    // Simulate login and store mock user data if no user is found
+    if (typeof window !== 'undefined') {
+        let user = localStorage.getItem('jaemiTymUser');
+        if (!user) {
+            localStorage.setItem('jaemiTymUser', JSON.stringify(mockUser));
+        }
+    }
+
     setTimeout(() => {
         router.push('/city-select');
     }, 1000); 

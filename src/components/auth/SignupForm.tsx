@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { JaemiTymLogo } from '../icons/JaemiTymLogo';
+import type { User } from '@/lib/types';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -33,6 +34,20 @@ export function SignupForm() {
 
     function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
+    
+    // Store user data in localStorage
+    if (typeof window !== 'undefined') {
+        const newUser: User = {
+            id: `user-${Date.now()}`,
+            name: values.name,
+            email: values.email,
+            avatarUrl: '',
+            city: 'Mumbai', // Default city
+            createdAt: new Date().toISOString(),
+        };
+        localStorage.setItem('jaemiTymUser', JSON.stringify(newUser));
+    }
+
     setTimeout(() => {
         router.push('/city-select');
     }, 1000); 
