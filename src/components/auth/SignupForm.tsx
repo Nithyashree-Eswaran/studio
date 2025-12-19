@@ -93,7 +93,7 @@ export function SignupForm() {
             </Button>
             <div className="text-center text-sm text-muted-foreground">
               Already have an account?{' '}
-              <Link href="/" className="underline hover:text-primary">
+              <Link href="/login" className="underline hover:text-primary">
                 Login
               </Link>
             </div>

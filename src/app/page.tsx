@@ -1,9 +1,53 @@
-import { LoginForm } from "@/components/auth/LoginForm";
+'use client';
 
-export default function LoginPage() {
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Poppins } from 'next/font/google';
+import { cn } from '@/lib/utils';
+
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['300', '400', '600', '700'],
+});
+
+export default function SplashPage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      router.push('/login');
+    }, 3000); // 3-second delay
+
+    return () => clearTimeout(timer);
+  }, [router]);
+
   return (
-    <div className="container flex min-h-screen items-center justify-center py-12">
-      <LoginForm />
+    <div
+      className={cn(
+        'flex h-screen w-full flex-col items-center justify-center bg-black text-center',
+        poppins.className
+      )}
+    >
+      <div className="animate-fade-in-bottom opacity-0 [--animation-delay:200ms]">
+        <p
+          className="text-lg tracking-wider text-[#C7A8FF] opacity-90"
+          style={{ letterSpacing: '0.02em' }}
+        >
+          Discover. Watch. Feel.
+        </p>
+      </div>
+      <div className="animate-scale-in-fade opacity-0 [--animation-delay:800ms]">
+        <h1 className="mt-4 text-5xl font-bold">
+          <span className="bg-gradient-to-r from-[#9F72FF] to-[#E2C6FF] bg-clip-text text-transparent drop-shadow-[0_0_15px_rgba(159,114,255,0.3)]">
+            Welcome to JaemiTym
+          </span>
+        </h1>
+      </div>
+      <div className="animate-fade-in opacity-0 [--animation-delay:1500ms]">
+        <p className="mt-4 text-base text-[#D0CBE0] opacity-80">
+          Your Time for Entertainment
+        </p>
+      </div>
     </div>
   );
 }
